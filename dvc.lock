@@ -1,0 +1,283 @@
+schema: '2.0'
+stages:
+  compute-erates:
+    cmd: calkit xenv -n main --no-check -- python compute_erates.py --data-dir 
+      tempo_output --out results/erates_pbl_layer
+    deps:
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: compute_erates.py
+      hash: md5
+      md5: d3d8c145e08065171a83c4f3dbb2ff5d
+      size: 17031
+    - path: tempo_output
+      hash: md5
+      md5: 4c3cf88a8c0ef238f3070431d0540319.dir
+      size: 21101838
+      nfiles: 835
+    - path: uv.lock
+      hash: md5
+      md5: e34440fbd4d6e143798070b4374979d7
+      size: 750531
+    outs:
+    - path: results/erates_pbl_layer.csv
+      hash: md5
+      md5: 6029af6b72e558632346c67f6aafe727
+      size: 18722
+    - path: results/erates_pbl_layer.npz
+      hash: md5
+      md5: ebfd11af0f8a1c5bbccd5deebecec2e2
+      size: 16158
+  figure-1:
+    cmd: calkit nb execute --environment main --no-check --output 
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=scene_max_before"
+      --output 
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=scene_max_after"
+      --output 
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=wind_speed_before"
+      --output 
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=wind_speed_after"
+      --output 
+      "kind=value,cell_id=9e8110b5-5b04-4388-b5d3-29ce777f9f73,variable_name=mean_col_10km_before"
+      --output 
+      "kind=value,cell_id=9e8110b5-5b04-4388-b5d3-29ce777f9f73,variable_name=mean_col_10km_after"
+      "Figure1.ipynb"
+    deps:
+    - path: .calkit/notebooks/cleaned/Figure1.ipynb
+      hash: md5
+      md5: ea4c9fbbcc84563650d84745beaecfd7
+      size: 12418
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: builtup_memphis.npz
+      hash: md5
+      md5: b0019bbd43616ab23a224df65d2dae4f
+      size: 165550
+    - path: tempo_output/XAI_PP_NOROT_2025-04-01_2025-08-01.nc
+      hash: md5
+      md5: 07284541b6ee0ec5f4f257ca50d431ef
+      size: 36823
+    - path: tempo_output/XAI_PP_NOROT_2026-04-01_2026-08-01.nc
+      hash: md5
+      md5: 23a8b9545fd35548efca3ea423ffb040
+      size: 36821
+    - path: uv.lock
+      hash: md5
+      md5: e34440fbd4d6e143798070b4374979d7
+      size: 750531
+    outs:
+    - path: .calkit/notebooks/executed/Figure1.ipynb
+      hash: md5
+      md5: 205d434e2174e9407c3922902312a8d0
+      size: 263717
+    - path: .calkit/notebooks/outputs/Figure1.ipynb/values.json
+      hash: md5
+      md5: f649237b0ddf4dc5a34d7e8faa4a7850
+      size: 258
+    - path: FIGURES/Figure1.pdf
+      hash: md5
+      md5: fc2d14ded90260c232a85248a65852cd
+      size: 103471
+    - path: FIGURES/Figure1.png
+      hash: md5
+      md5: 99197b3bb181862af67ef8a5515cebba
+      size: 1480802
+  figure-2:
+    cmd: calkit nb execute --environment main --no-check --output 
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=slope"
+      --output 
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=serr"
+      --output 
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=n" 
+      --output 
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=r2"
+      --output 
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=stdev_slo"
+      --output 
+      "kind=table,cell_id=816d2b04-7373-4770-8f33-618689ae498c,variable_name=site_table,output_path=tables/site_calibration.csv"
+      "Figure2.ipynb"
+    deps:
+    - path: .calkit/notebooks/cleaned/Figure2.ipynb
+      hash: md5
+      md5: 18be19a845b65b87afab2aa7589a375c
+      size: 7037
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: compute_erates.py
+      hash: md5
+      md5: d3d8c145e08065171a83c4f3dbb2ff5d
+      size: 17031
+    - path: results/erates_pbl_layer.csv
+      hash: md5
+      md5: 6029af6b72e558632346c67f6aafe727
+      size: 18722
+    - path: results/erates_pbl_layer.npz
+      hash: md5
+      md5: ebfd11af0f8a1c5bbccd5deebecec2e2
+      size: 16158
+    - path: uv.lock
+      hash: md5
+      md5: e34440fbd4d6e143798070b4374979d7
+      size: 750531
+    outs:
+    - path: .calkit/notebooks/executed/Figure2.ipynb
+      hash: md5
+      md5: 7c809313e18231e4a605a75e4080c4c5
+      size: 117049
+    - path: .calkit/notebooks/outputs/Figure2.ipynb/values.json
+      hash: md5
+      md5: 51ea8bb67ed8f82c4af7274da2507807
+      size: 140
+    - path: FIGURES/Figure2.pdf
+      hash: md5
+      md5: d1d551d4dbb1b139a21824b2e8c434df
+      size: 32419
+    - path: FIGURES/Figure2.png
+      hash: md5
+      md5: cab99816f79b16002975dab975368d55
+      size: 639949
+    - path: tables/site_calibration.csv
+      hash: md5
+      md5: c0f6b1b5139a1e9deb2873d241bddf84
+      size: 694
+  figure-3:
+    cmd: calkit nb execute --environment main --no-check --output 
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=slope"
+      --output 
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=serr"
+      --output 
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=resid_sd"
+      --output 
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=bias"
+      --output 
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=stdev_fits"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=mu"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=sd"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=cal_sys"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=n_avg_windows"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=avg_window_start"
+      --output 
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=avg_window_end"
+      --output 
+      "kind=value,cell_id=af99c3ff-bd35-4e2b-9594-b6ca7f2a7709,variable_name=total_unc"
+      --output 
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=start_capacity"
+      --output 
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=capacity"
+      --output 
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=avg_capacity"
+      "Figure3.ipynb"
+    deps:
+    - path: .calkit/notebooks/cleaned/Figure3.ipynb
+      hash: md5
+      md5: ea5f72d9ec6452633abdf7fdd9e0bedc
+      size: 33126
+    - path: .python-version
+      hash: md5
+      md5: 61939823fbcc7e8de3b61ab105331baf
+      size: 5
+    - path: compute_erates.py
+      hash: md5
+      md5: d3d8c145e08065171a83c4f3dbb2ff5d
+      size: 17031
+    - path: results/erates_pbl_layer.csv
+      hash: md5
+      md5: 6029af6b72e558632346c67f6aafe727
+      size: 18722
+    - path: results/erates_pbl_layer.npz
+      hash: md5
+      md5: ebfd11af0f8a1c5bbccd5deebecec2e2
+      size: 16158
+    - path: tempo_output
+      hash: md5
+      md5: 4c3cf88a8c0ef238f3070431d0540319.dir
+      size: 21101838
+      nfiles: 835
+    - path: uv.lock
+      hash: md5
+      md5: e34440fbd4d6e143798070b4374979d7
+      size: 750531
+    outs:
+    - path: .calkit/notebooks/executed/Figure3.ipynb
+      hash: md5
+      md5: 3127ee340095c5d25f9b8b6e372d554f
+      size: 695090
+    - path: .calkit/notebooks/outputs/Figure3.ipynb/values.json
+      hash: md5
+      md5: d3a802ff2efef351133407cb0da89b78
+      size: 458
+    - path: FIGURES/Figure3.pdf
+      hash: md5
+      md5: 2e74cb2c3ee7ee370b1e25240b8a2073
+      size: 462430
+    - path: FIGURES/Figure3.png
+      hash: md5
+      md5: dd5b1f9891c6f6934fad5210ce99b8cc
+      size: 1369487
+  build-paper:
+    cmd: calkit latex build -e tex --no-check paper/paper.tex
+    deps:
+    - path: .calkit/env-locks/tex.json
+      hash: md5
+      md5: 5e336becc7aa7a54d5a8750f289409af
+      size: 29198
+    - path: .calkit/notebooks/outputs/Figure1.ipynb/values.json
+      hash: md5
+      md5: f649237b0ddf4dc5a34d7e8faa4a7850
+      size: 258
+    - path: .calkit/notebooks/outputs/Figure2.ipynb/values.json
+      hash: md5
+      md5: 51ea8bb67ed8f82c4af7274da2507807
+      size: 140
+    - path: .calkit/notebooks/outputs/Figure3.ipynb/values.json
+      hash: md5
+      md5: d3a802ff2efef351133407cb0da89b78
+      size: 458
+    - path: FIGURES/Figure1.pdf
+      hash: md5
+      md5: fc2d14ded90260c232a85248a65852cd
+      size: 103471
+    - path: FIGURES/Figure2.pdf
+      hash: md5
+      md5: d1d551d4dbb1b139a21824b2e8c434df
+      size: 32419
+    - path: FIGURES/Figure3.pdf
+      hash: md5
+      md5: 2e74cb2c3ee7ee370b1e25240b8a2073
+      size: 462430
+    - path: paper/_calkit/values.tex
+      hash: md5
+      md5: 702ce1440ff7e457eafca568515887d8
+      size: 2796
+    - path: paper/calkit.sty
+      hash: md5
+      md5: 5c991008f4e6509748c9448b94854680
+      size: 18082
+    - path: paper/paper.tex
+      hash: md5
+      md5: 02ec4f3798e01315a60a1782635f3b50
+      size: 12172
+    - path: paper/references.bib
+      hash: md5
+      md5: a8a2b68f840490ec1c3f8f646d93616f
+      size: 1952
+    - path: tables/site_calibration.csv
+      hash: md5
+      md5: c0f6b1b5139a1e9deb2873d241bddf84
+      size: 694
+    outs:
+    - path: paper/paper.pdf
+      hash: md5
+      md5: b580092f34d6bfc3606afd2c3471c9e1
+      size: 861680

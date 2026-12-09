@@ -1,0 +1,156 @@
+stages:
+  compute-erates:
+    cmd: calkit xenv -n main --no-check -- python compute_erates.py --data-dir
+      tempo_output --out results/erates_pbl_layer
+    deps:
+      - compute_erates.py
+      - tempo_output
+      - uv.lock
+      - .python-version
+    outs:
+      - results/erates_pbl_layer.npz:
+          cache: false
+          persist: false
+      - results/erates_pbl_layer.csv:
+          cache: false
+          persist: false
+    desc: Automatically generated from the 'compute-erates' stage in
+      calkit.yaml. Changes made here will be overwritten.
+  figure-1:
+    cmd: calkit nb execute --environment main --no-check --output
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=scene_max_before"
+      --output
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=scene_max_after"
+      --output
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=wind_speed_before"
+      --output
+      "kind=value,cell_id=f88e6144-82d6-41e3-a76a-0c74f1d61768,variable_name=wind_speed_after"
+      --output
+      "kind=value,cell_id=9e8110b5-5b04-4388-b5d3-29ce777f9f73,variable_name=mean_col_10km_before"
+      --output
+      "kind=value,cell_id=9e8110b5-5b04-4388-b5d3-29ce777f9f73,variable_name=mean_col_10km_after"
+      "Figure1.ipynb"
+    deps:
+      - .calkit/notebooks/cleaned/Figure1.ipynb
+      - tempo_output/XAI_PP_NOROT_2025-04-01_2025-08-01.nc
+      - tempo_output/XAI_PP_NOROT_2026-04-01_2026-08-01.nc
+      - builtup_memphis.npz
+      - uv.lock
+      - .python-version
+    outs:
+      - FIGURES/Figure1.pdf:
+          cache: false
+          persist: false
+      - FIGURES/Figure1.png
+      - .calkit/notebooks/executed/Figure1.ipynb:
+          cache: true
+      - .calkit/notebooks/outputs/Figure1.ipynb/values.json:
+          cache: false
+    desc: Automatically generated from the 'figure-1' stage in calkit.yaml.
+      Changes made here will be overwritten.
+  figure-2:
+    cmd: calkit nb execute --environment main --no-check --output
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=slope"
+      --output
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=serr"
+      --output
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=n"
+      --output
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=r2"
+      --output
+      "kind=value,cell_id=c4a34edf-b1cd-4b9d-be64-3227269d8f18,variable_name=stdev_slo"
+      --output
+      "kind=table,cell_id=816d2b04-7373-4770-8f33-618689ae498c,variable_name=site_table,output_path=tables/site_calibration.csv"
+      "Figure2.ipynb"
+    deps:
+      - .calkit/notebooks/cleaned/Figure2.ipynb
+      - compute_erates.py
+      - uv.lock
+      - .python-version
+      - results/erates_pbl_layer.npz
+      - results/erates_pbl_layer.csv
+    outs:
+      - FIGURES/Figure2.pdf:
+          cache: false
+          persist: false
+      - FIGURES/Figure2.png
+      - .calkit/notebooks/executed/Figure2.ipynb:
+          cache: true
+      - .calkit/notebooks/outputs/Figure2.ipynb/values.json:
+          cache: false
+      - tables/site_calibration.csv:
+          cache: false
+    desc: Automatically generated from the 'figure-2' stage in calkit.yaml.
+      Changes made here will be overwritten.
+  figure-3:
+    cmd: calkit nb execute --environment main --no-check --output
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=slope"
+      --output
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=serr"
+      --output
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=resid_sd"
+      --output
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=bias"
+      --output
+      "kind=value,cell_id=c4ede4e8-75dc-426b-9e5e-a1ebeda941e9,variable_name=stdev_fits"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=mu"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=sd"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=cal_sys"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=n_avg_windows"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=avg_window_start"
+      --output
+      "kind=value,cell_id=725cbe58-4067-4f9f-bffe-20362e57a32d,variable_name=avg_window_end"
+      --output
+      "kind=value,cell_id=af99c3ff-bd35-4e2b-9594-b6ca7f2a7709,variable_name=total_unc"
+      --output
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=start_capacity"
+      --output
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=capacity"
+      --output
+      "kind=value,cell_id=e1574bb8-700b-4b53-a3f1-840e87584661,variable_name=avg_capacity"
+      "Figure3.ipynb"
+    deps:
+      - .calkit/notebooks/cleaned/Figure3.ipynb
+      - compute_erates.py
+      - tempo_output
+      - uv.lock
+      - .python-version
+      - results/erates_pbl_layer.npz
+      - results/erates_pbl_layer.csv
+    outs:
+      - FIGURES/Figure3.pdf:
+          cache: false
+          persist: false
+      - FIGURES/Figure3.png
+      - .calkit/notebooks/executed/Figure3.ipynb:
+          cache: true
+      - .calkit/notebooks/outputs/Figure3.ipynb/values.json:
+          cache: false
+    desc: Automatically generated from the 'figure-3' stage in calkit.yaml.
+      Changes made here will be overwritten.
+  build-paper:
+    cmd: calkit latex build -e tex --no-check paper/paper.tex
+    deps:
+      - paper/paper.tex
+      - paper/references.bib
+      - .calkit/env-locks/tex.json
+      - .calkit/notebooks/outputs/Figure3.ipynb/values.json
+      - .calkit/notebooks/outputs/Figure2.ipynb/values.json
+      - .calkit/notebooks/outputs/Figure1.ipynb/values.json
+      - FIGURES/Figure1.pdf
+      - FIGURES/Figure2.pdf
+      - tables/site_calibration.csv
+      - FIGURES/Figure3.pdf
+      - paper/calkit.sty
+      - paper/_calkit/values.tex
+    outs:
+      - paper/paper.pdf:
+          cache: false
+          persist: false
+    desc: Automatically generated from the 'build-paper' stage in calkit.yaml.
+      Changes made here will be overwritten.

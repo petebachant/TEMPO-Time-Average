@@ -1,0 +1,26 @@
+[project]
+name = "tempo-time-average"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "cfgrib>=0.9.15.1",
+    "earthaccess>=1.0.0",
+    "eccodes>=2.50.1",
+    "eccodeslib>=2.50.0.34",
+    "h5netcdf>=1.8.3",
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.7",
+    "matplotlib>=3.11.2",
+    "netcdf4>=1.7.5.1.post1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyproj>=3.8.0",
+    "rasterio>=1.5.2",
+    "requests>=2.34.2",
+    "rioxarray>=0.23.0",
+    "scikit-image>=0.26.0",
+    "scipy>=1.18.1",
+    "tzfpy>=2.1.2",
+    "wget>=3.2",
+    "xarray>=2026.12.0",
+]

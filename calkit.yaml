@@ -1,0 +1,222 @@
+# yaml-language-server: $schema=https://docs.calkit.org/schemas/calkit.json
+title: Quantifying AI data center nitrogen oxide (NOx) emissions from space
+description: >-
+  Code and data for estimating NOx emissions from TEMPO NO2 observations,
+  calibrated against CEMS at seven coal plants and applied to the gas
+  turbines powering the Colossus 2 AI data center.
+git_repo_url: https://github.com/Varon-Lab/TEMPO-Time-Average
+releases:
+  v1.0.0:
+    kind: project
+    publisher: zenodo
+    record_id: 24574891
+    doi: 10.5281/zenodo.24574891
+    url: https://doi.org/10.5281/zenodo.24574891
+    date: "2026-11-27"
+    description: >-
+      Initial codebase release (Git tag v1.0.0, commit 0f7acac), made before
+      the project used Calkit. Concept DOI for all versions:
+      10.5281/zenodo.24574890.
+datasets:
+  - path: tempo_output
+    title: Processed TEMPO NO2 composites
+    description: >-
+      Half-month wind-rotated composites (.nc) with per-hour wind and CEMS
+      tables (_wind_hours.csv) for seven coal plants and Colossus 2
+      (XAI_PP), plus non-rotated Apr-Aug composites for Colossus 2
+      (XAI_PP_NOROT). Made outside the pipeline by run_avgs.py (TEMPO L2 V04
+      and HRRR; needs NASA Earthdata login and ran on SLURM) and
+      backfill_cems.py (EPA CAMPD; needs CAMPD_API_KEY). See README.md.
+  - path: results/erates_pbl_layer.csv
+    title: Satellite and CEMS NOx emission rates per plant and window
+    stage: compute-erates
+  - path: builtup_memphis.npz
+    title: Built-up area fraction around Colossus 2 from ESA WorldCover 2021
+    description: >-
+      Cache written by Figure1.ipynb from the public ESA WorldCover v200
+      tiles; deleting it makes the notebook fetch them again.
+figures:
+  - path: FIGURES/Figure1.pdf
+    title: NO2 columns around Colossus 2 before and after the buildout
+    stage: figure-1
+  - path: FIGURES/Figure2.pdf
+    title: TEMPO vs. CEMS calibration
+    stage: figure-2
+  - path: FIGURES/Figure3.pdf
+    title: Colossus 2 plume maps and NOx emission time series
+    stage: figure-3
+publications:
+  - path: paper/paper.pdf
+    kind: journal-article
+    title: Quantifying AI data center nitrogen oxide (NOx) emissions from space
+    stage: build-paper
+environments:
+  main:
+    kind: uv
+    path: pyproject.toml
+    description: Python environment for TEMPO processing, emission-rate
+      analysis, and figures
+  tex:
+    kind: texlive
+    release: 2025
+    description: TeX Live for building the paper
+pipeline:
+  stages:
+    compute-erates:
+      kind: python-script
+      script_path: compute_erates.py
+      environment: main
+      description: >-
+        Plume-mask emission-rate analysis for the seven calibration plants,
+        one satellite and one CEMS rate per half-month window.
+      args:
+        - --data-dir
+        - tempo_output
+        - --out
+        - results/erates_pbl_layer
+      inputs:
+        - tempo_output
+      outputs:
+        - path: results/erates_pbl_layer.npz
+          storage: git
+        - path: results/erates_pbl_layer.csv
+          storage: git
+    figure-1:
+      kind: jupyter-notebook
+      notebook_path: Figure1.ipynb
+      environment: main
+      description: >-
+        Before/after NO2 composites around the Colossus 2 power station
+        (no wind rotation).
+      inputs:
+        - tempo_output/XAI_PP_NOROT_2025-04-01_2025-08-01.nc
+        - tempo_output/XAI_PP_NOROT_2026-04-01_2026-08-01.nc
+        - builtup_memphis.npz
+      outputs:
+        - path: FIGURES/Figure1.pdf
+          storage: git
+        - FIGURES/Figure1.png
+      html_storage:
+      cell_outputs:
+        - kind: value
+          cell_id: f88e6144-82d6-41e3-a76a-0c74f1d61768
+          variable_name: scene_max_before
+        - kind: value
+          cell_id: f88e6144-82d6-41e3-a76a-0c74f1d61768
+          variable_name: scene_max_after
+        - kind: value
+          cell_id: f88e6144-82d6-41e3-a76a-0c74f1d61768
+          variable_name: wind_speed_before
+        - kind: value
+          cell_id: f88e6144-82d6-41e3-a76a-0c74f1d61768
+          variable_name: wind_speed_after
+        - kind: value
+          cell_id: 9e8110b5-5b04-4388-b5d3-29ce777f9f73
+          variable_name: mean_col_10km_before
+        - kind: value
+          cell_id: 9e8110b5-5b04-4388-b5d3-29ce777f9f73
+          variable_name: mean_col_10km_after
+    figure-2:
+      kind: jupyter-notebook
+      notebook_path: Figure2.ipynb
+      environment: main
+      description: TEMPO vs. CEMS calibration across the seven plants.
+      inputs:
+        - compute_erates.py
+        - from_stage_outputs: compute-erates
+      outputs:
+        - path: FIGURES/Figure2.pdf
+          storage: git
+        - FIGURES/Figure2.png
+      html_storage:
+      cell_outputs:
+        - kind: value
+          cell_id: c4a34edf-b1cd-4b9d-be64-3227269d8f18
+          variable_name: slope
+        - kind: value
+          cell_id: c4a34edf-b1cd-4b9d-be64-3227269d8f18
+          variable_name: serr
+        - kind: value
+          cell_id: c4a34edf-b1cd-4b9d-be64-3227269d8f18
+          variable_name: n
+        - kind: value
+          cell_id: c4a34edf-b1cd-4b9d-be64-3227269d8f18
+          variable_name: r2
+        - kind: value
+          cell_id: c4a34edf-b1cd-4b9d-be64-3227269d8f18
+          variable_name: stdev_slo
+        - kind: table
+          cell_id: 816d2b04-7373-4770-8f33-618689ae498c
+          variable_name: site_table
+          output_path: tables/site_calibration.csv
+    figure-3:
+      kind: jupyter-notebook
+      notebook_path: Figure3.ipynb
+      environment: main
+      description: >-
+        Wind-rotated plume maps and calibrated NOx time series for Colossus 2,
+        with the turbine buildout.
+      inputs:
+        - compute_erates.py
+        - from_stage_outputs: compute-erates
+        - tempo_output
+      outputs:
+        - path: FIGURES/Figure3.pdf
+          storage: git
+        - FIGURES/Figure3.png
+      html_storage:
+      cell_outputs:
+        - kind: value
+          cell_id: c4ede4e8-75dc-426b-9e5e-a1ebeda941e9
+          variable_name: slope
+        - kind: value
+          cell_id: c4ede4e8-75dc-426b-9e5e-a1ebeda941e9
+          variable_name: serr
+        - kind: value
+          cell_id: c4ede4e8-75dc-426b-9e5e-a1ebeda941e9
+          variable_name: resid_sd
+        - kind: value
+          cell_id: c4ede4e8-75dc-426b-9e5e-a1ebeda941e9
+          variable_name: bias
+        - kind: value
+          cell_id: c4ede4e8-75dc-426b-9e5e-a1ebeda941e9
+          variable_name: stdev_fits
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: mu
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: sd
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: cal_sys
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: n_avg_windows
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: avg_window_start
+        - kind: value
+          cell_id: 725cbe58-4067-4f9f-bffe-20362e57a32d
+          variable_name: avg_window_end
+        - kind: value
+          cell_id: af99c3ff-bd35-4e2b-9594-b6ca7f2a7709
+          variable_name: total_unc
+        - kind: value
+          cell_id: e1574bb8-700b-4b53-a3f1-840e87584661
+          variable_name: start_capacity
+        - kind: value
+          cell_id: e1574bb8-700b-4b53-a3f1-840e87584661
+          variable_name: capacity
+        - kind: value
+          cell_id: e1574bb8-700b-4b53-a3f1-840e87584661
+          variable_name: avg_capacity
+    build-paper:
+      kind: latex
+      environment: tex
+      inputs:
+        - paper/references.bib
+      outputs:
+        - path: paper/paper.pdf
+          storage: git
+      target_path: paper/paper.tex

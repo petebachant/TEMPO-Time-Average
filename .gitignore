@@ -1,9 +1,26 @@
-# tempo_output/ is tracked (the analysis inputs). Skip the quick-look plots and the
-# per-window grid CSVs, which duplicate the .nc files and aren't read by any analysis.
+# The quick-look plots and the per-window grid CSVs duplicate the .nc files and aren't read by
+# any analysis.
 tempo_output/*.png
 tempo_output/*_windrotated.csv
 tempo_output/*_NOROT_*.csv
 OLDCODE/
 tempo_no2_granules/
+jobs/
 .ipynb_checkpoints/
+__pycache__/
+.venv/
 .DS_Store
+
+.calkit/notebooks/cleaned/Figure1.ipynb
+
+.calkit/notebooks/html/Figure1.html
+
+.calkit/notebooks/cleaned/Figure2.ipynb
+
+.calkit/notebooks/html/Figure2.html
+
+.calkit/notebooks/cleaned/Figure3.ipynb
+
+.calkit/notebooks/html/Figure3.html
+
+paper/calkit.sty

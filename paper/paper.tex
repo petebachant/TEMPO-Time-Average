@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+% Figures, tables, and numbers below are read from the project's pipeline
+% outputs by their path in the project, so they can't drift from the analysis.
+% Rebuild everything, including this document, with `calkit run`.
+\usepackage{calkit}
+
+\sisetup{group-separator={,}, group-minimum-digits=4}
+
+\newcommand{\NOx}{\texorpdfstring{NO\ensuremath{_x}}{NOx}}
+\newcommand{\NOtwo}{\texorpdfstring{NO\ensuremath{_2}}{NO2}}
+\newcommand{\kgh}{\si{kg.h^{-1}}}
+\newcommand{\colunit}{\ensuremath{10^{15}}~molec~cm\ensuremath{^{-2}}}
+
+\title{Quantifying AI data center nitrogen oxide (\NOx) emissions from space}
+% TODO(authors): affiliations and corresponding author.
+\author{Kevin D. Gauld \and Daniel J. Varon \and Nicholas Balasus \and
+  Daniel H. Cusworth}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  We estimate \NOx{} emissions from the on-site gas turbines that power the
+  Colossus~2 AI data center near Memphis, Tennessee, using hourly \NOtwo{}
+  observations from the TEMPO geostationary satellite. Wind-rotated,
+  half-month composites of TEMPO tropospheric \NOtwo{} columns are converted
+  to emission rates with a plume-masked cross-sectional flux method. The
+  method is calibrated against continuous emissions monitoring (CEMS) at seven
+  U.S. coal-fired power plants, where a fit through the origin gives TEMPO
+  emission rates that are a factor of \ckvalue[.2f]{Figure3.ipynb}{slope}
+  $\pm$ \ckvalue[.2f]{Figure3.ipynb}{serr} lower than CEMS across
+  \ckvalue[d]{Figure2.ipynb}{n} half-month windows. Applying this correction,
+  we find calibrated Colossus~2 \NOx{} emissions of
+  \ckvalue[.0f]{Figure3.ipynb}{mu} $\pm$
+  \ckvalue[.0f]{Figure3.ipynb}{total_unc}~\kgh{} averaged over the
+  \ckvalue[d]{Figure3.ipynb}{n_avg_windows} half-month windows from
+  \ckvalue{Figure3.ipynb}{avg_window_start} to
+  \ckvalue{Figure3.ipynb}{avg_window_end}. Over 2026, the facility's
+  turbine capacity without \NOx{} controls grew from
+  \ckvalue[.0f]{Figure3.ipynb}{start_capacity}~MW on 1~February to
+  \ckvalue[.0f]{Figure3.ipynb}{capacity}~MW by mid-July.
+\end{abstract}
+
+\section{Introduction}
+
+% TODO(authors): motivation, prior work on satellite NOx emission estimates
+% for point sources, and the regulatory context of the Colossus 2 turbines.
+The rapid buildout of AI data centers has, in some places, outpaced
+connections to the electric grid, and operators have turned to on-site gas
+turbines for power. These turbines emit \NOx{}, a precursor of ozone and fine
+particulate matter, and their emissions are not always measured directly.
+The Tropospheric Emissions: Monitoring of Pollution (TEMPO) instrument
+observes \NOtwo{} columns over North America hourly during daylight at a
+spatial resolution of a few kilometers~\citep{zoogman2017}, which makes it
+possible to track emissions from individual facilities as they change. Here
+we develop and calibrate a TEMPO-based emission estimate and apply it to the
+Colossus~2 power station.
+
+\section{Data and methods}
+
+\subsection{TEMPO \NOtwo{} composites}
+
+We use TEMPO Level~2 \NOtwo{} (version~4) tropospheric columns, keeping
+pixels with cloud fraction at most 0.2 and solar zenith angle at most
+\ang{70}. For each hour, the wind is taken from the High-Resolution Rapid
+Refresh (HRRR) model~\citep{dowell2022} as the mean over the mixed layer, from
+\SI{10}{m} to the planetary boundary layer height, at the source location.
+For the emission estimates, each hour's pixels are rotated about the source
+so the wind blows along $+x$, hours with wind speed below
+\SI{3}{m.s^{-1}} are discarded, and the rotated pixels are averaged on a
+\SI{2}{km} grid within \SI{30}{km} of the source over half-month windows.
+For the before-and-after comparison in Fig.~\ref{fig:maps}, pixels within
+\SI{20}{km} are averaged without rotation over 1~April--1~August of 2025 and
+2026. The exact settings for every run are recorded in the attributes of
+each output file and in \texttt{run\_avgs.py}.
+
+\subsection{Emission rates}
+
+For each wind-rotated composite, we subtract a background, the mean of all
+pixels at least \SI{6}{km} upwind of the source, and smooth the result with
+total-variation denoising. Plume pixels are those exceeding a multiple of the
+upwind noise (estimated from the median absolute deviation), lying within a
+downwind wedge (half-width \SI{6}{km} at the source, widening at
+\ang{25}), and connected to the source within \SI{6}{km}; components smaller
+than five pixels are dropped, and a window with no plume pixel within
+\SI{10}{km} of the source is assigned no detection. The cross-sectional
+\NOtwo{} flux at each downwind distance is the column enhancement summed
+across the plume times the \SI{2}{km} pixel pitch and the mean wind speed,
+scaled to \NOx{} with a \NOx/\NOtwo{} ratio of 1.38. The emission rate for the
+window is the mean of the along-plume fluxes above their 80th percentile.
+
+For Colossus~2, whose surroundings include the Memphis urban area, the
+background is instead a composite of the pre-buildout windows (December 2024
+to July 2025), scaled to each window's upwind pixels by least squares.
+% TODO(authors): justify the window-dependent detection thresholds used for
+% Colossus 2 in Figure3.ipynb (get_rates).
+Detection thresholds for Colossus~2 vary by window and are set in
+\texttt{Figure3.ipynb}.
+
+\subsection{Calibration against CEMS}
+
+We apply the same method to seven coal-fired power plants with hourly CEMS
+\NOx{} reported to the EPA Clean Air Markets Program Data
+(CAMPD)~\citep{campd}: Intermountain, New Madrid, Laramie River, Colstrip,
+Fort Martin, Labadie, and Scherer. CEMS emissions are summed across each
+plant's units and averaged over the same hours that enter each TEMPO
+composite. Using windows with CEMS below \SI{1500}{\kgh}, we fit
+$E_\text{TEMPO} = a\,E_\text{CEMS}$ through the origin. The uncertainty in the
+calibration is taken as the standard deviation of the slopes fit to each
+plant separately. Calibrated Colossus~2 emissions are $E_\text{TEMPO}/a$,
+with a $1\sigma$ uncertainty that combines the calibration uncertainty with
+the residual scatter about the fit,
+\ckvalue[.0f]{Figure3.ipynb}{resid_sd}~\kgh{}.
+
+\section{Results}
+
+\subsection{\NOtwo{} enhancement near Colossus~2}
+
+Figure~\ref{fig:maps} compares TEMPO \NOtwo{} columns around the Colossus~2
+power station in spring and summer 2025, before the turbine buildout, with
+the same months of 2026. The maximum composite column rose from
+\ckvalue[.2f]{Figure1.ipynb}{scene_max_before} to
+\ckvalue[.2f]{Figure1.ipynb}{scene_max_after}~\colunit{}, and the mean column
+within \SI{10}{km} of the source rose from
+\ckvalue[.2f]{Figure1.ipynb}{mean_col_10km_before} to
+\ckvalue[.2f]{Figure1.ipynb}{mean_col_10km_after}~\colunit{}, while the mean
+winds were similar
+(\ckvalue[.1f]{Figure1.ipynb}{wind_speed_before} and
+\ckvalue[.1f]{Figure1.ipynb}{wind_speed_after}~\si{m.s^{-1}}).
+
+\begin{figure}[tbp]
+  \centering
+  \ckfigure[width=0.5\linewidth]{FIGURES/Figure1.pdf}
+  \caption{Mean TEMPO tropospheric \NOtwo{} columns around the Colossus~2
+    power station (star) for 1~April--1~August of (A) 2025, before the
+    turbine buildout, and (B) 2026, without wind rotation. Arrows show the
+    mean wind over the hours averaged. The gray outline marks built-up area
+    from ESA WorldCover 2021~\citep{zanaga2022}.}
+  \label{fig:maps}
+\end{figure}
+
+\subsection{Calibration}
+
+Across the seven plants, TEMPO underestimates CEMS emissions
+(Fig.~\ref{fig:calibration}): the slope through the origin is
+$a = \ckvalue[.2f]{Figure2.ipynb}{slope} \pm
+\ckvalue[.2f]{Figure2.ipynb}{serr}$ with a correlation coefficient of
+$r = \ckvalue[.2f]{Figure2.ipynb}{r2}$ over
+\ckvalue[d]{Figure2.ipynb}{n} windows. The slope is consistent from plant to
+plant (Table~\ref{tab:sites}), with a standard deviation of
+\ckvalue[.3f]{Figure2.ipynb}{stdev_slo}, which supports applying a single correction
+factor, $1/a = \ckvalue[.2f]{Figure3.ipynb}{slope} \pm
+\ckvalue[.2f]{Figure3.ipynb}{serr}$, to a source without CEMS. The mean bias
+before correction is \ckvalue[.0f]{Figure3.ipynb}{bias}~\kgh{}.
+% TODO(authors): discuss why TEMPO is low, e.g., the NOx/NO2 ratio near the
+% source, plume chemistry, and the choice of wind.
+
+\begin{figure}[tbp]
+  \centering
+  \ckfigure[width=0.6\linewidth]{FIGURES/Figure2.pdf}
+  \caption{TEMPO-estimated versus CEMS-reported \NOx{} emission rates for
+    seven coal-fired power plants, one point per half-month window. The solid
+    line is the fit through the origin with its $1\sigma$ range shaded; the
+    dashed line is 1:1.}
+  \label{fig:calibration}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{TEMPO versus CEMS by plant: the number of half-month windows, the
+    slope through the origin, the ordinary least-squares slope and its $R^2$,
+    and the mean bias (TEMPO minus CEMS).}
+  \label{tab:sites}
+  \cktable[formats={,d,.2f,.2f,.2f,.0f}]{tables/site_calibration.csv}
+\end{table}
+
+\subsection{Colossus~2 emissions}
+
+Figure~\ref{fig:timeseries} shows the wind-rotated plume and calibrated
+emission rate for each half-month window, alongside the cumulative turbine capacity
+listed in Appendix~A of Mississippi Department of Environmental Quality
+Agreed Order~7739-26.
+% TODO(authors): explain why the windows before mid-December 2025 are set to
+% no detection (MASK_SIGMA = 200 in Figure3.ipynb).
+The detection threshold for the windows before mid-December 2025 is set so
+that no plume is identified. From then on, calibrated emissions grow with the
+installed capacity. Averaged over the
+\ckvalue[d]{Figure3.ipynb}{n_avg_windows} windows from
+\ckvalue{Figure3.ipynb}{avg_window_start} to
+\ckvalue{Figure3.ipynb}{avg_window_end}, calibrated emissions are
+\ckvalue[.0f]{Figure3.ipynb}{mu}~\kgh{}, with a window-to-window standard
+deviation of \ckvalue[.0f]{Figure3.ipynb}{sd}~\kgh{} and a calibration
+uncertainty of \ckvalue[.0f]{Figure3.ipynb}{cal_sys}~\kgh{}, for a combined
+uncertainty of \ckvalue[.0f]{Figure3.ipynb}{total_unc}~\kgh{}. Over
+1~February--15~August 2026, the capacity of turbines without \NOx{} controls
+averaged \ckvalue[.0f]{Figure3.ipynb}{avg_capacity}~MW.
+% TODO(authors): compare with permitted emission limits and turbine emission
+% factors.
+
+\begin{figure}[tbp]
+  \centering
+  \ckfigure[width=\linewidth]{FIGURES/Figure3.pdf}
+  \caption{(A) Background-subtracted, wind-rotated TEMPO \NOtwo{} composites
+    around Colossus~2 for each half-month window, labeled by start date, with
+    the plume mask outlined in green. (B) Calibrated \NOx{} emission rate
+    (blue, with $1\sigma$ uncertainty shaded) and the cumulative
+    turbine capacity with selective catalytic reduction (SCR, green) and in
+    total (red).}
+  \label{fig:timeseries}
+\end{figure}
+
+\section{Conclusions}
+
+% TODO(authors): conclusions.
+A calibrated, wind-rotated flux method applied to TEMPO observations resolves
+the growth of \NOx{} emissions from the Colossus~2 power station at
+half-month resolution, without on-site measurements.
+
+\section*{Code and data availability}
+
+The code and processed data behind this paper are archived on Zenodo as
+release v1.0.0 of TEMPO-Time-Average~\citep{gauld2026code}
+(\href{https://doi.org/10.5281/zenodo.24574891}{doi:10.5281/zenodo.24574891}),
+and developed at \url{https://github.com/Varon-Lab/TEMPO-Time-Average}. The
+repository is a Calkit project: running \texttt{calkit run} recomputes the
+emission rates from the processed TEMPO composites, regenerates every figure,
+table, and number in this paper, and rebuilds this document. Producing the
+composites themselves from TEMPO Level~2 granules, HRRR, and CAMPD requires
+NASA Earthdata and CAMPD credentials and is described in the repository's
+README. TEMPO data are available from NASA's Atmospheric Science Data Center,
+HRRR from NOAA, CEMS data from EPA CAMPD~\citep{campd}, and land cover from
+ESA WorldCover~\citep{zanaga2022}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
